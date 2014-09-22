@@ -29,7 +29,7 @@ _Released 2011-04-19_
 _Released 2011-04-06_
 
 * Updated default field dimensions to 14x21m (was 12x18m).
-* Perceptor data parser now handles line data from server, making it available on !PerceptorState via instances of !VisibleLine.
+* Perceptor data parser now handles line data from server, making it available on PerceptorState via instances of VisibleLine.
 * Now logging a warning if the agent attempts to beam during an invalid play mode.
 * Added `PlayMode` property to `SimulationContext`.
 * Renamed `FieldGeometry` to `Measures`, and made it an instance class.
@@ -72,7 +72,7 @@ _Released 2011-02-13_
 
 * Additional documentation for new public members.
 * Made a few new members internal for safety.
-* Fixed bug in F# sample agent (!FunctionalAgent.fs).
+* Fixed bug in F# sample agent (FunctionalAgent.fs).
 
 ## 0.5.0
 
@@ -114,7 +114,7 @@ _Released 2011-02-07_
 * Created `AgentHost.DefaultHostName` property.
 * Removed unnecessary method from `Wizard`.
 * Some documentation corrections for `Wizard`.
-* Added comments to disable certain !ReSharper inspections.
+* Added comments to disable certain ReSharper inspections.
 * Fixed a presentation bug in `PlayerPosition.ToString()`.
 * First release to include both Release and Debug builds.
 

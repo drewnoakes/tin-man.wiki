@@ -42,7 +42,7 @@ This will install MonoDevelop as well as the Mono framework.
 
 Note that at this stage MonoDevelop is only installed with support for C# and VB.NET. We shall use C# in this tutorial, though most of the steps are identical for other languages.
 
-* Download the latest version of TinMan from [http://code.google.com/p/tin-man/downloads/list Google Code]
+* Download the latest version of TinMan from [Google Code](http://code.google.com/p/tin-man/downloads/list)
 * Make a directory for your project somewhere on your hard drive
 * Unzip the TinMan ZIP file to the folder you just created, perhaps in a `lib` subfolder.  You should have both `TinMan.dll` (library) and `TinMan.xml` (documentation) files.
 * In MonoDevelop, go to _File>New>Solution_
