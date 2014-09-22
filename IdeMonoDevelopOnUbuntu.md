@@ -18,6 +18,12 @@ The machines used in most RoboCup competitions are based on the Ubuntu distribut
 
 ## Installing Mono & MonoDevelop
 
+Via the command line:
+
+    sudo apt-get install monodevelop
+
+Alternatively:
+
 * Go to _Applications>Ubuntu Software Center_
 * Type `MonoDevelop` in the search bar near the top-right corner of the window
 * Click the _Install_ button when you see the MonoDevelop application in the list below
@@ -28,8 +34,8 @@ This will install MonoDevelop as well as the Mono framework.
 
 * Go to _Applications>Programming>MonoDevelop_
 * The IDE opens with a welcome page and a "HelloWorld" project
-* Press F5 to compile and run the project
-* Notice the text "`Hello World`" in the _Application Output_ panel at the bottom of the IDE
+* Press <kbd>F5</kbd> to compile and run the project
+* Notice the text `Hello World` in the _Application Output_ panel at the bottom of the IDE
 * Go to _File>Close Solution_ to close the HelloWorld project
 
 ## Creating a TinMan project
