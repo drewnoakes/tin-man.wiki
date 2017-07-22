@@ -4,25 +4,33 @@
 
 `AgentHost` uses `TinManBots` as the default team name.  You can specify your own name like so:
 
-    var host = new AgentHost();
-    host.TeamName = "WizardsOfOz";
-    host.Run(new WizardAgent());
+```c#
+var host = new AgentHost();
+host.TeamName = "WizardsOfOz";
+host.Run(new WizardAgent());
+```
 
 If you like brevity, this is equivalent:
 
-    var host = new AgentHost { TeamName = "WizardsOfOz" }.Run(new WizardAgent());
+```c#
+var host = new AgentHost { TeamName = "WizardsOfOz" }.Run(new WizardAgent());
+```
 
 ## How do I connect to a remote server?
 
 By default, `AgentHost` connects to `localhost`.  You can specify an alternative host name like so:
 
-    var host = new AgentHost();
-    host.HostName = "dorothy";
-    host.Run(new WizardAgent());
+```c#
+var host = new AgentHost();
+host.HostName = "dorothy";
+host.Run(new WizardAgent());
+```
 
 If you like brevity, this is equivalent:
 
-    var host = new AgentHost { HostName = "dorothy" }.Run(new WizardAgent());
+```c#
+var host = new AgentHost { HostName = "dorothy" }.Run(new WizardAgent());
+```
 
 ## How to I do XYZ with a hinge?
 
