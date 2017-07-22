@@ -20,23 +20,25 @@ You can view the source of [PidHingeController.cs](https://github.com/drewnoakes
 
 The simulated PID controller is modelled via the [`PidHingeController`](https://github.com/drewnoakes/tin-man/blob/master/TinMan/PidHingeController.cs) class.  It is quite simple to use:
 
-    class PidAgent : AgentBase<NaoBody>
+```c#
+class PidAgent : AgentBase<NaoBody>
+{
+    private PidHingeController _pidLAJ1;
+
+    public PidAgent() : base(new NaoBody())
+    {}
+
+    public override void OnInitialise()
     {
-        private PidHingeController _pidLAJ1;
-
-        public PidAgent() : base(new NaoBody())
-        {}
-
-        public override void OnInitialise()
-        {
-            _pidLAJ1 = new PidHingeController(Body.LAJ1);
-        }
-
-        public override void Think(PerceptorState state)
-        {
-            _pidLAJ1.TargetAngle = Angle.FromDegrees(-90);
-        }
+        _pidLAJ1 = new PidHingeController(Body.LAJ1);
     }
+
+    public override void Think(PerceptorState state)
+    {
+        _pidLAJ1.TargetAngle = Angle.FromDegrees(-90);
+    }
+}
+```
 
 The most likely pattern of usage is illustrated here.  An instance of `PidHingeController` is created during the initialisation stage and stored in a field.  Then, whenever required, the target angle for that joint is set and the hinge's error from that angle is minimised from that point on, until a new target angle is set.
 
@@ -44,9 +46,11 @@ The most likely pattern of usage is illustrated here.  An instance of `PidHingeC
 
 Each of the three gain constants may be independently adjusted at any time:
 
-    _pidLAJ1.ProportionalGain = 20;
-    _pidLAJ1.IntegralGain = 0.1;
-    _pidLAJ1.DerivativeGain = 1000;
+```c#
+_pidLAJ1.ProportionalGain = 20;
+_pidLAJ1.IntegralGain = 0.1;
+_pidLAJ1.DerivativeGain = 1000;
+```
 
 To disable an element of the feedback loop, set its gain to zero.  In this way you may make PI/PD/etc controllers.
 
@@ -54,7 +58,9 @@ To disable an element of the feedback loop, set its gain to zero.  In this way y
 
 The simplest way of controlling hinge positions is to use the `MoveToWithGain` extension method directly on the hinge:
 
-    Body.LAJ1.MoveToWithGain(Angle.FromDegrees(-90), 1));
+```c#
+Body.LAJ1.MoveToWithGain(Angle.FromDegrees(-90), 1));
+```
 
 This method applies purely proportional gain.  That is, it is a P-controller.
 
