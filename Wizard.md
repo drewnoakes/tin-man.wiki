@@ -29,29 +29,31 @@ Rinse and repeat.
 
 The class is well documented and fairly straightforward.  You can [read the source code](https://github.com/drewnoakes/tin-man/blob/master/TinMan/Wizard.cs) online too.
 
-    var wizard = new Wizard();
-    wizard.HostName = "dorothy";
+```c#
+var wizard = new Wizard();
+wizard.HostName = "dorothy";
 
-    // Hook up events that fire whenever the wizard observes movement.
-    // Note that these values are exact, unlike those observed by agents.
-    wizard.BallTransformUpdated  += (gameTime,transform) => Console.WriteLine("Ball position: {0}", transform.GetTranslation());
-    wizard.AgentTransformUpdated += (gameTime,transform) => Console.WriteLine("Agent position: {0}", transform.GetTranslation());
+// Hook up events that fire whenever the wizard observes movement.
+// Note that these values are exact, unlike those observed by agents.
+wizard.BallTransformUpdated  += (gameTime,transform) => Console.WriteLine("Ball position: {0}", transform.GetTranslation());
+wizard.AgentTransformUpdated += (gameTime,transform) => Console.WriteLine("Agent position: {0}", transform.GetTranslation());
 
-    // 'Run' creates a message processing loop on the calling thread.
-    // For this sample, create a dedicated thread.
-    new Thread(() => wizard.Run()).Start();
+// 'Run' creates a message processing loop on the calling thread.
+// For this sample, create a dedicated thread.
+new Thread(() => wizard.Run()).Start();
 
-    // ...wait long enough for connection to occur...
+// ...wait long enough for connection to occur...
 
-    // Position the left team's player with uniform number 1 in front of their goal
-    wizard.SetAgentPosition(1, FieldSide.Left, new Vector3(-FieldGeometry.FieldXLength/2, 0, 0));
+// Position the left team's player with uniform number 1 in front of their goal
+wizard.SetAgentPosition(1, FieldSide.Left, new Vector3(-FieldGeometry.FieldXLength/2, 0, 0));
 
-    // Simulate an attack on the goal that the agent's defending
-    wizard.SetBallPositionAndVelocity(new Vector3(-5, 1, 1.5), new Vector3(-1, -0.1, 0.1));
+// Simulate an attack on the goal that the agent's defending
+wizard.SetBallPositionAndVelocity(new Vector3(-5, 1, 1.5), new Vector3(-1, -0.1, 0.1));
 
-    // There are quite a few other tricks up the Wizard's sleeve.  Check the API.
+// There are quite a few other tricks up the Wizard's sleeve.  Check the API.
 
-    // Stop the message processing loop.  The thread we created above will exit.
-    wizard.Stop();
+// Stop the message processing loop.  The thread we created above will exit.
+wizard.Stop();
+```
 
 Note that connecting the Wizard can take a few seconds, so if repeated use is anticipated, keep the object alive and reuse it.
