@@ -17,16 +17,20 @@ When a hinge's angle is zero, then the axes of the two limbs it joins are parall
 
 The state of each hinge is updated in every simulation cycle, before TinMan calls your `Think` method.  The current angle is set on each `Hinge` object on your agent's body.  For example, when using Nao.
 
-    // In class MyAgent : AgentBase<NaoBody>
+```c#
+// In class MyAgent : AgentBase<NaoBody>
 
-    Angle currentAngle = Body.HJ1.Angle;
-    Console.WriteLine("Nao's neck is at {0} degrees", currentAngle.Degrees);
+Angle currentAngle = Body.HJ1.Angle;
+Console.WriteLine("Nao's neck is at {0} degrees", currentAngle.Degrees);
+```
 
 # Moving a Hinge
 
 The most basic way of manipulating a hinge is to set its speed:
 
-    body.HJ1.DesiredSpeed = AngularSpeed.FromDegreesPerSecond(15);
+```c#
+body.HJ1.DesiredSpeed = AngularSpeed.FromDegreesPerSecond(15);
+```
 
 However, in practice this rarely turns out to address your needs.  Usually you want to attain a specific angle.  Only speed values can be sent to the server, so it is up to your agent to determine what series of speeds to send for the hinge in order to achieve a given angle.
 
@@ -40,24 +44,26 @@ It's important to note that your agent's hinges do not, by default, have any fee
 
 TinMan comes with an example of such a control circuit via the method `MoveToWithGain(Angle,double)`.  You can use it like this:
 
-    public override void Think(PerceptorState state)
+```c#
+public override void Think(PerceptorState state)
+{
+    // We only do some work if a key has been pressed, otherwise fall through
+    if (Console.KeyAvailable)
     {
-        // We only do some work if a key has been pressed, otherwise fall through
-        if (Console.KeyAvailable)
+        char c = Console.ReadKey(true).KeyChar;
+
+        // If the pressed key was a digit
+        if (c >= '0' && c <= '9')
         {
-            char c = Console.ReadKey(true).KeyChar;
+            // Multiply the number pressed by 10 to get the desired angle
+            int angle = (c - '0') * 10;
 
-            // If the pressed key was a digit
-            if (c >= '0' && c <= '9')
-            {
-                // Multiply the number pressed by 10 to get the desired angle
-                int angle = (c - '0') * 10;
-
-                // Move the left shoulder to that angle
-                Body.LAJ1.MoveToWithGain(Angle.FromDegrees(angle), 1);
-            }
+            // Move the left shoulder to that angle
+            Body.LAJ1.MoveToWithGain(Angle.FromDegrees(angle), 1);
         }
     }
+}
+```
 
 This agent's arm can be moved at runtime by pressing the keys <kbd>0</kbd> through <kbd>9</kbd> on the keyboard.
 
@@ -79,12 +85,14 @@ There are some cases where gain-based control is not the best choice.  For examp
 
 If you find that `MoveToWithGain` doesn't suit your every need then the good news is that you can use your own hinge control functions as well.  Here's a ridiculous example that sets a random speed for the every 250 milliseconds (taken from the [WavingAgent](https://github.com/drewnoakes/tin-man/blob/master/TinMan.Samples.CSharp/WavingAgent.cs) sample).
 
-    var random = new Random();
+```c#
+var random = new Random();
 
-    Body.LAJ1.SetControlFunction((hinge, context, perceptorState) =>
-        perceptorState.SimulationTime.Milliseconds % 250 == 0
-        ? AngularSpeed.FromDegreesPerSecond(random.Next(200) - 100)
-        : AngularSpeed.NaN);
+Body.LAJ1.SetControlFunction((hinge, context, perceptorState) =>
+    perceptorState.SimulationTime.Milliseconds % 250 == 0
+    ? AngularSpeed.FromDegreesPerSecond(random.Next(200) - 100)
+    : AngularSpeed.NaN);
+```
 
 Each hinge has a `SetControlFunction` that takes a delegate as a callback function.  In this case, we pass a lambda expression that computes a random speed.  Any sensible implementation would examine the hinge's current angle in order to close the feedback loop.
 
@@ -92,25 +100,29 @@ Each hinge has a `SetControlFunction` that takes a delegate as a callback functi
 
 Just like real hinges, simulated hinges can only move through a given arc.  The `Hinge` class defines these limits:
 
-    // Prints: Nao's neck can rotate from -120 to 120 degrees.
-    Console.WriteLine("Nao's neck can rotate from {0} to {1} degrees.",
-                      Body.HJ1.MinAngle.Degrees,
-                      Body.HJ1.MaxAngle.Degrees);
+```c#
+// Prints: Nao's neck can rotate from -120 to 120 degrees.
+Console.WriteLine("Nao's neck can rotate from {0} to {1} degrees.",
+                  Body.HJ1.MinAngle.Degrees,
+                  Body.HJ1.MaxAngle.Degrees);
+```
 
 Some convenience methods are defined on the `Hinge` class as well:
 
-    var badAngle = Angle.FromDegrees(121);
+```c#
+var badAngle = Angle.FromDegrees(121);
 
-    // Throws ArgumentOutOfRangeException
-    NaoHinge.HJ1.ValidateAngle(badAngle);
+// Throws ArgumentOutOfRangeException
+NaoHinge.HJ1.ValidateAngle(badAngle);
 
-    // Returns false
-    NaoHinge.HJ1.IsValidAngle(badAngle);
+// Returns false
+NaoHinge.HJ1.IsValidAngle(badAngle);
 
-    // Returns the closest valid angle for the hinge
-    var goodAngle = NaoHinge.HJ1.LimitAngle(badAngle);
+// Returns the closest valid angle for the hinge
+var goodAngle = NaoHinge.HJ1.LimitAngle(badAngle);
+```
 
-<---
+<!--
 
 =Hinges in Practice=
 
