@@ -2,11 +2,13 @@ Your agent is fitted with several sensors known as _perceptors_ in RoboCup 3D pa
 
 These perceptors report their output to the agent's brain (your `think` method) via an instance of the `PerceptorState` class:
 
-    public override void Think(PerceptorState state)
-    {
-        // 'state' holds information from perceptors
-        Console.Out.WriteLine("The simulation has been running for " + state.SimulationTime);
-    }
+```c#
+public override void Think(PerceptorState state)
+{
+    // 'state' holds information from perceptors
+    Console.Out.WriteLine("The simulation has been running for " + state.SimulationTime);
+}
+```
 
 # Examples
 
@@ -22,81 +24,91 @@ Your agent is fitted with a camera in its head.  When any of the following are w
 
 Let's assume you have a localiser service that determines your agent's position and orientation on the field.  It has an interface like this:
 
-    public interface ILocalizer
-    {
-        /// <summary>
-        /// Provides the localizer with updated information about the agent's position.
-        /// </summary>
-        /// <param name="observedPositions">The set of observed landmark positions.</param>
-        /// <param name="simulationTime">The simulation time at which the observations were recorded.</param>
-        void Update(IEnumerable<LandmarkPosition> observedPositions, TimeSpan simulationTime);
+```c#
+public interface ILocalizer
+{
+    /// <summary>
+    /// Provides the localizer with updated information about the agent's position.
+    /// </summary>
+    /// <param name="observedPositions">The set of observed landmark positions.</param>
+    /// <param name="simulationTime">The simulation time at which the observations were recorded.</param>
+    void Update(IEnumerable<LandmarkPosition> observedPositions, TimeSpan simulationTime);
 
-        /// <summary>
-        /// Gets whether the localizer has determined the agent's position and orientation.
-        /// </summary>
-        bool IsValueAvailable { get; }
+    /// <summary>
+    /// Gets whether the localizer has determined the agent's position and orientation.
+    /// </summary>
+    bool IsValueAvailable { get; }
 
-        /// <summary>
-        /// Gets the agent's current position, relative to the center of the field.
-        /// </summary>
-        Vector3 CurrentPosition { get; }
+    /// <summary>
+    /// Gets the agent's current position, relative to the center of the field.
+    /// </summary>
+    Vector3 CurrentPosition { get; }
 
-        /// <summary>
-        /// Gets the agent's current orientation relative to the world coordinate system.
-        /// </summary>
-        Vector3 CurrentOrientation { get; }
-    }
+    /// <summary>
+    /// Gets the agent's current orientation relative to the world coordinate system.
+    /// </summary>
+    Vector3 CurrentOrientation { get; }
+}
+```
 
 In your agent's `Think` method, you would do something like this:
 
-   public override void Think(PerceptorState state)
-   {
-       _localizer.Update(state.LandmarkPositions, state.SimulationTime);
+```c#
+public override void Think(PerceptorState state)
+{
+   _localizer.Update(state.LandmarkPositions, state.SimulationTime);
 
-       if (_localizer.IsValueAvailable)
-       {
-           Console.Out.WriteLine("Agent is at {0} with orientation {1}",
-                                 _localizer.CurrentPosition, _localizer.CurrentOrientation);
-       }
+   if (_localizer.IsValueAvailable)
+   {
+       Console.Out.WriteLine("Agent is at {0} with orientation {1}",
+                             _localizer.CurrentPosition, _localizer.CurrentOrientation);
    }
+}
+```
 
 ## Hearing
 
 Your agent can hear messages sent from its team-mates, opposition and even from itself.
 
-    public override void Think(PerceptorState state)
+```c#
+public override void Think(PerceptorState state)
+{
+    foreach (var message in state.HeardMessages)
     {
-        foreach (var message in state.HeardMessages)
+        if (!message.IsFromSelf)
         {
-            if (!message.IsFromSelf)
-            {
-                Console.Out.WriteLine("Heard message '{0}' from direction {1} at {2}",
-                                      message.Text, message.RelativeDirection, message.HeardAtTime);
-            }
+            Console.Out.WriteLine("Heard message '{0}' from direction {1} at {2}",
+                                  message.Text, message.RelativeDirection, message.HeardAtTime);
         }
     }
+}
+```
 
 Messages are limited in length.  The distance they can travel and the rate at which they can be transmitted is also limited by the simulation server.
 
 Send a message using the simulation context available via `IAgent.Context` :
 
-    public override void Think(PerceptorState state)
-    {
-        Context.Say("HelloWorld");
-    }
+```c#
+public override void Think(PerceptorState state)
+{
+    Context.Say("HelloWorld");
+}
+```
 
 ## Feeling
 
 Nao has a force resistance perceptor (FRPs) in either foot.  You can find out whether the foot is touching anything, and if so, the direction of the corresponding force and the location on the foot:
 
-    public override void Think(ISimulationContext context, PerceptorState state)
-    {
-        ForceState rightFootForce = state.ForceStates.SingleOrDefault(f => f.Label == "rf");
-        ForceState leftFootForce = state.ForceStates.SingleOrDefault(f => f.Label == "lf");
+```c#
+public override void Think(ISimulationContext context, PerceptorState state)
+{
+    ForceState rightFootForce = state.ForceStates.SingleOrDefault(f => f.Label == "rf");
+    ForceState leftFootForce = state.ForceStates.SingleOrDefault(f => f.Label == "lf");
 
-        Console.Out.WriteLine("Right foot force is {0} at position {1}", rightFootForce.ForceVector, rightFootForce.PointOnBody);
-        Console.Out.WriteLine("Left  foot force is {0} at position {1}", leftFootForce.ForceVector,  leftFootForce.PointOnBody);
-    }
+    Console.Out.WriteLine("Right foot force is {0} at position {1}", rightFootForce.ForceVector, rightFootForce.PointOnBody);
+    Console.Out.WriteLine("Left  foot force is {0} at position {1}", leftFootForce.ForceVector,  leftFootForce.PointOnBody);
+}
+```
 
 # Reference
 
@@ -128,24 +140,26 @@ Some perceptors are inherently noisy and should have their values smoothed someh
 
 Here is an example of applying a weighted average to the accelerometer's output:
 
-    public sealed class AccelerationSmoother
+```c#
+public sealed class AccelerationSmoother
+{
+    private Vector3 _acc;
+
+    public double Weight { get; set; }
+
+    public AccelerationSmoother()
     {
-        private Vector3 _acc;
-
-        public double Weight { get; set; }
-
-        public AccelerationSmoother()
-        {
-            Weight = 0.9;
-            _acc = Vector3.Origin;
-        }
-
-        public Vector3 GetSmoothedAcceleration(Vector3 acc)
-        {
-            _acc = (_acc*Weight) + (acc*(1 - Weight));
-            return _acc;
-        }
+        Weight = 0.9;
+        _acc = Vector3.Origin;
     }
+
+    public Vector3 GetSmoothedAcceleration(Vector3 acc)
+    {
+        _acc = (_acc*Weight) + (acc*(1 - Weight));
+        return _acc;
+    }
+}
+```
 
 # Tips
 
