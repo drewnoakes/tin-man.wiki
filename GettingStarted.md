@@ -19,34 +19,38 @@ If you want to set up an IDE, then the following may be helpful:
 
 You don't need very much code to get started.  Here's about the minimum you can get away with:
 
-    using TinMan;
+```c#
+using TinMan;
 
-    class MinimalAgent : AgentBase<NaoBody>
+class MinimalAgent : AgentBase<NaoBody>
+{
+    public MinimalAgent()
+      : base(new NaoBody()) {}
+
+    public override void Think(PerceptorState state)
     {
-        public MinimalAgent()
-          : base(new NaoBody()) {}
-
-        public override void Think(PerceptorState state)
-        {
-            // TODO kick goal
-        }
-
-        static void Main()
-        {
-            // This call blocks while your agent runs
-            new AgentHost().Run(new MinimalAgent());
-        }
+        // TODO kick goal
     }
+
+    static void Main()
+    {
+        // This call blocks while your agent runs
+        new AgentHost().Run(new MinimalAgent());
+    }
+}
+```
 
 Those few lines of code will cause a Nao robot to materialise on your soccer field, arms outstretched like a zombie, practically begging you to code some life into it.
 
 To actually move the robot, you could do something like this:
 
-    public override void Think(PerceptorState state)
-    {
-        // Rotate head 90 degrees to left
-        Body.HJ1.MoveToWithGain(Angle.FromDegrees(-90), 1);
-    }
+```c#
+public override void Think(PerceptorState state)
+{
+    // Rotate head 90 degrees to left
+    Body.HJ1.MoveToWithGain(Angle.FromDegrees(-90), 1);
+}
+```
 
 Note that the `AgentHost` will call `Think` for every cycle of the simulation.  In the above example `MoveToWithGain` would be called repeatedly, but this is unnecessary.  Calling `MoveToWithGain` will move the `HJ1` hinge to the specified position and hold it there, adjusting the hinge gradually over several cycles.
 
