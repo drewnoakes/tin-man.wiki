@@ -20,7 +20,9 @@ The machines used in most RoboCup competitions are based on the Ubuntu distribut
 
 Via the command line:
 
-    sudo apt-get install monodevelop
+```bash
+sudo apt-get install monodevelop
+```
 
 Alternatively:
 
