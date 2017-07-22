@@ -14,53 +14,57 @@ In order to draw on the visualisation, your agent must connect directly to the m
 
 Let's implement an agent that draws a dot on the screen to show where it thinks it is.  TinMan does not currently include a localiser implementation, so let's assume we have a simple localisation service available with the following interface:
 
-    public interface ILocaliser
-    {
-        bool Update(PerceptorState state);
-        Vector3 GetPosition();
-    }
+```c#
+public interface ILocaliser
+{
+    bool Update(PerceptorState state);
+    Vector3 GetPosition();
+}
+```
 
 And here is the code for our complete agent:
 
-    public sealed class LocalisationSimpleVisualisationAgent : AgentBase<NaoBody>
+```c#
+public sealed class LocalisationSimpleVisualisationAgent : AgentBase<NaoBody>
+{
+    private readonly ILocaliser _localiser;
+    private Dot _locationDot;
+
+    public LocalisationSimpleVisualisationAgent(ILocaliser localiser)
+        : base(new NaoBody())
     {
-        private readonly ILocaliser _localiser;
-        private Dot _locationDot;
+        _localiser = localiser;
+    }
 
-        public LocalisationSimpleVisualisationAgent(ILocaliser localiser)
-            : base(new NaoBody())
+    public override void Initialise()
+    {
+        // Request that a RoboViz remote is created.
+        // It will be disposed of automatically when the agent exits.
+        var roboViz = new RoboVizRemote();
+
+        // Create a 5-pixel, blue dot to indicate the agent's calculated position, hidden initially.
+        // Keep a reference to this object so that we can manipulate it later.
+        _locationDot = new Dot { PixelSize = 5, Color = Color.Blue, IsVisible = false };
+
+        // Add it to the RoboViz remote using the group name 'localisation'.
+        // This name will be prefixed with the side and agent number automatically.
+        roboViz.Add(new ShapeSet("localisation") { _locationDot });
+    }
+
+    public override void Think(PerceptorState state)
+    {
+        // Provide the localiser with the latest state and see if it has a position for us.
+        if (_localiser.Update(state))
         {
-            _localiser = localiser;
-        }
+            // Update the dot's position.  This will automatically be reflected in the RoboViz UI.
+            _locationDot.Position = _localiser.Position;
 
-        public override void Initialise()
-        {
-            // Request that a RoboViz remote is created.
-            // It will be disposed of automatically when the agent exits.
-            var roboViz = new RoboVizRemote();
-
-            // Create a 5-pixel, blue dot to indicate the agent's calculated position, hidden initially.
-            // Keep a reference to this object so that we can manipulate it later.
-            _locationDot = new Dot { PixelSize = 5, Color = Color.Blue, IsVisible = false };
-
-            // Add it to the RoboViz remote using the group name 'localisation'.
-            // This name will be prefixed with the side and agent number automatically.
-            roboViz.Add(new ShapeSet("localisation") { _locationDot });
-        }
-
-        public override void Think(PerceptorState state)
-        {
-            // Provide the localiser with the latest state and see if it has a position for us.
-            if (_localiser.Update(state))
-            {
-                // Update the dot's position.  This will automatically be reflected in the RoboViz UI.
-                _locationDot.Position = _localiser.Position;
-
-                // Make sure it's visible now that we have a position.
-                _locationDot.IsVisible = true;
-            }
+            // Make sure it's visible now that we have a position.
+            _locationDot.IsVisible = true;
         }
     }
+}
+```
 
 ## A Complex Example
 
@@ -83,18 +87,22 @@ The key concepts here are:
 
 To create a remote using the default options, issue the call as in the above example:
 
-    var roboViz = new RoboVizRemote();
+```c#
+var roboViz = new RoboVizRemote();
+```
 
 If custom options are required, use this alternative overload:
 
-    // Specify one or more non-default options
-    var options = new RoboVizOptions
-                        {
-                            HostName = "somehost",
-                            Port = 12345,
-                            UseDefaultPrefix = false
-                        };
-    var roboViz = new RoboVizRemote(options);
+```c#
+// Specify one or more non-default options
+var options = new RoboVizOptions
+                    {
+                        HostName = "somehost",
+                        Port = 12345,
+                        UseDefaultPrefix = false
+                    };
+var roboViz = new RoboVizRemote(options);
+```
 
 ## Shape Sets
 
@@ -209,11 +217,13 @@ A label of text pinned in 3D space.  Note that `X`,`Y`,`Z` are equivalent to `Ce
 
 An agent may specify an annotation that floats above its body as it moves around the field.  This value is set directly upon `RoboVizRemote`.
 
-    public override void Initialise()
-    {
-        var roboViz = new RoboVizRemote(this);
-        roboViz.AgentText = "Hello World";
-        roboViz.AgentTextColor = Color.Red;
-    }
+```c#
+public override void Initialise()
+{
+    var roboViz = new RoboVizRemote(this);
+    roboViz.AgentText = "Hello World";
+    roboViz.AgentTextColor = Color.Red;
+}
+```
 
 If you need to change this text during the agent's lifetime (perhaps to display its current 'mode' or some kind of decision), just keep a reference to your instance of `RoboVizRemote` and update the `AgentText` property as needed from within your `Think` method.
