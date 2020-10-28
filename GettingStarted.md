@@ -1,4 +1,14 @@
-[Download](http://code.google.com/p/tin-man/downloads/list) either the source code or the compiled `TinMan.dll` and reference it from your project.
+## Installation
+
+### TinMan library
+
+Add a reference to the [`TinMan` NuGet package](https://www.nuget.org/packages/TinMan/).
+
+If you want to set up an IDE, then the following may be helpful:
+
+* [MonoDevelop setup on Ubuntu](IdeMonoDevelopOnUbuntu)
+
+### Server Software
 
 If you don't have a RoboCup 3D server (`rcssserver3d.exe`) installed on your computer, check one of these pages:
 
@@ -11,11 +21,7 @@ You will need a monitor application to actually see what's taking place on the s
 * [RoboViz](RoboViz), which is a separate download and has advanced features. TinMan has special support for certain RoboViz features.
 * `rcssmonitor3d`, which comes bundled with the RoboCup 3D server.
 
-If you want to set up an IDE, then the following may be helpful:
-
-* [MonoDevelop setup on Ubuntu](IdeMonoDevelopOnUbuntu)
-
-=Your First Agent=
+## Your First Agent
 
 You don't need very much code to get started.  Here's about the minimum you can get away with:
 
@@ -54,7 +60,7 @@ public override void Think(PerceptorState state)
 
 Note that the `AgentHost` will call `Think` for every cycle of the simulation.  In the above example `MoveToWithGain` would be called repeatedly, but this is unnecessary.  Calling `MoveToWithGain` will move the `HJ1` hinge to the specified position and hold it there, adjusting the hinge gradually over several cycles.
 
-Further Reading
+## Further Reading
 
 * [FAQ](FAQ) has some good general tips
 * [Hinges](Hinges) provides details on moving your agent's body
